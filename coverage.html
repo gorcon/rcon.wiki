@@ -178,7 +178,7 @@ func NewPacket(packetType int32, packetID int32, body string) *Packet <span clas
         size := len([]byte(body)) + int(PacketHeaderSize+PacketPaddingSize)
 
         return &amp;Packet{
-                Size: int32(size),
+                Size: int32(size), //nolint:gosec // No matter
                 Type: packetType,
                 ID:   packetID,
                 body: []byte(body),
@@ -234,19 +234,19 @@ func (packet *Packet) ReadFrom(r io.Reader) (int64, error) <span class="cov8" ti
         // response to a SERVERDATA_RESPONSE_VALUE packet.
         packet.body = make([]byte, packet.Size-PacketHeaderSize)
 
-        var i int32
-        for i &lt; packet.Size-PacketHeaderSize </span><span class="cov8" title="1">{
+        var i int64
+        for i &lt; int64(packet.Size-PacketHeaderSize) </span><span class="cov8" title="1">{
                 var m int
                 var err error
 
                 if m, err = r.Read(packet.body[i:]); err != nil </span><span class="cov8" title="1">{
-                        return n + int64(m) + int64(i), fmt.Errorf("rcon: %w", err)
+                        return n + int64(m) + i, fmt.Errorf("rcon: %w", err)
                 }</span>
 
-                <span class="cov8" title="1">i += int32(m)</span>
+                <span class="cov8" title="1">i += int64(m)</span>
         }
 
-        <span class="cov8" title="1">n += int64(i)
+        <span class="cov8" title="1">n += i
 
         // Remove null terminated strings from response body.
         if !bytes.Equal(packet.body[len(packet.body)-int(PacketPaddingSize):], []byte{0x00, 0x00}) </span><span class="cov8" title="1">{

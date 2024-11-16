@@ -55,7 +55,7 @@
 			<div id="nav">
 				<select id="files">
 				
-				<option value="file0">github.com/gorcon/rcon/option.go (100.0%)</option>
+				<option value="file0">github.com/gorcon/rcon/option.go (66.7%)</option>
 				
 				<option value="file1">github.com/gorcon/rcon/packet.go (100.0%)</option>
 				
@@ -85,14 +85,16 @@ import "time"
 
 // Settings contains option to Conn.
 type Settings struct {
-        dialTimeout time.Duration
-        deadline    time.Duration
+        dialTimeout   time.Duration
+        deadline      time.Duration
+        maxCommandLen int
 }
 
 // DefaultSettings provides default deadline settings to Conn.
 var DefaultSettings = Settings{
-        dialTimeout: DefaultDialTimeout,
-        deadline:    DefaultDeadline,
+        dialTimeout:   DefaultDialTimeout,
+        deadline:      DefaultDeadline,
+        maxCommandLen: DefaultMaxCommandLen,
 }
 
 // Option allows to inject settings to Settings.
@@ -109,6 +111,13 @@ func SetDialTimeout(timeout time.Duration) Option <span class="cov8" title="1">{
 func SetDeadline(timeout time.Duration) Option <span class="cov8" title="1">{
         return func(s *Settings) </span><span class="cov8" title="1">{
                 s.deadline = timeout
+        }</span>
+}
+
+// SetMaxCommandLen injects maxCommandLen to Settings.
+func SetMaxCommandLen(maxCommandLen int) Option <span class="cov0" title="0">{
+        return func(s *Settings) </span><span class="cov0" title="0">{
+                s.maxCommandLen = maxCommandLen
         }</span>
 }
 </pre>
@@ -278,9 +287,9 @@ const (
         // DefaultDeadline provides default deadline to tcp read/write operations.
         DefaultDeadline = 5 * time.Second
 
-        // MaxCommandLen is an artificial restriction, but it will help in case of random
+        // DefaultMaxCommandLen is an artificial restriction, but it will help in case of random
         // large queries.
-        MaxCommandLen = 1000
+        DefaultMaxCommandLen = 1000
 
         // SERVERDATA_AUTH is the first packet sent by the client,
         // which is used to authenticate the conn with the server.
@@ -409,7 +418,7 @@ func (c *Conn) Execute(command string) (string, error) <span class="cov8" title=
                 return "", ErrCommandEmpty
         }</span>
 
-        <span class="cov8" title="1">if len(command) &gt; MaxCommandLen </span><span class="cov8" title="1">{
+        <span class="cov8" title="1">if c.settings.maxCommandLen &gt; 0 &amp;&amp; len(command) &gt; c.settings.maxCommandLen </span><span class="cov8" title="1">{
                 return "", ErrCommandTooLong
         }</span>
 

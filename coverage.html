@@ -59,7 +59,7 @@
 				
 				<option value="file1">github.com/gorcon/rcon/packet.go (100.0%)</option>
 				
-				<option value="file2">github.com/gorcon/rcon/rcon.go (84.3%)</option>
+				<option value="file2">github.com/gorcon/rcon/rcon.go (83.7%)</option>
 				
 				<option value="file3">github.com/gorcon/rcon/rcontest/context.go (100.0%)</option>
 				
@@ -487,6 +487,11 @@ func (c *Conn) auth(password string) error <span class="cov8" title="1">{
 
                 if response, err = c.readHeader(); err != nil </span><span class="cov0" title="0">{
                         return err
+                }</span>
+
+                <span class="cov8" title="1">size = response.Size - PacketHeaderSize
+                if size &lt; 0 </span><span class="cov0" title="0">{
+                        return ErrAuthNotRCON
                 }</span>
         }
 
